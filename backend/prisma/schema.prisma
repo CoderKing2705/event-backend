@@ -1,0 +1,55 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Event {
+  id          Int         @id @default(autoincrement())
+  name        String
+  date        DateTime
+  location    String
+  description String
+  bannerImage String
+  speakers    Speaker[]
+  schedule    Schedule[]
+  registrations Registration[]
+}
+
+model Speaker {
+  id       Int    @id @default(autoincrement())
+  event    Event  @relation(fields: [eventId], references: [id])
+  eventId  Int
+  name     String
+  designation String
+  bio      String
+  photoUrl String
+}
+
+model Schedule {
+  id          Int    @id @default(autoincrement())
+  event       Event  @relation(fields: [eventId], references: [id])
+  eventId     Int
+  title       String
+  time        String
+  description String
+}
+
+model Registration {
+  id        Int    @id @default(autoincrement())
+  event     Event  @relation(fields: [eventId], references: [id])
+  eventId   Int
+  name      String
+  email     String
+  ticketType String
+  createdAt DateTime @default(now())
+}
